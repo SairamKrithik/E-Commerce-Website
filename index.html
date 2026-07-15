@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Modern Gadgets Store — Browse premium tech products, build wishlists, and merge your favorites.">
+  <title>Modern Gadgets Store — Wishlist Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       Design System — Glassmorphism + Analogous Purple-Cyan Palette
+       Color Theory: Analogous scheme anchored on deep violet (#1a1035)
+       with split-complementary accents (coral #ff6b6b, amber #f0a500)
+       and cool teal highlights (#38d9a9).
+       ============================================================ */
+
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      /* Core palette */
+      --bg-deep: #0d0b1a;
+      --bg-mid: #141028;
+      --surface-glass: rgba(255, 255, 255, 0.06);
+      --surface-glass-hover: rgba(255, 255, 255, 0.1);
+      --border-glass: rgba(255, 255, 255, 0.12);
+      --border-glass-strong: rgba(255, 255, 255, 0.2);
+
+      /* Accent colors */
+      --accent-primary: #7c5cfc;        /* Vivid violet */
+      --accent-primary-glow: rgba(124, 92, 252, 0.35);
+      --accent-secondary: #38d9a9;      /* Teal / mint */
+      --accent-warm: #ff6b6b;           /* Coral red */
+      --accent-amber: #f0a500;          /* Warm amber */
+
+      /* Text colors */
+      --text-primary: rgba(255, 255, 255, 0.92);
+      --text-secondary: rgba(255, 255, 255, 0.6);
+      --text-muted: rgba(255, 255, 255, 0.38);
+      --text-price: #38d9a9;
+
+      /* Glass properties */
+      --glass-blur: 16px;
+      --glass-radius: 16px;
+      --glass-radius-sm: 10px;
+
+      /* Shadows */
+      --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.35);
+      --shadow-glow: 0 0 40px rgba(124, 92, 252, 0.12);
+
+      /* Transitions */
+      --transition-fast: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      --transition-smooth: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      color: var(--text-primary);
+      line-height: 1.6;
+      /* Animated gradient background */
+      background: var(--bg-deep);
+      background-image:
+        radial-gradient(ellipse 80% 50% at 20% 40%, rgba(124, 92, 252, 0.15) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 80% 20%, rgba(56, 217, 169, 0.1) 0%, transparent 50%),
+        radial-gradient(ellipse 50% 60% at 50% 90%, rgba(255, 107, 107, 0.08) 0%, transparent 50%);
+      background-attachment: fixed;
+    }
+
+    /* Subtle floating orbs for depth */
+    body::before,
+    body::after {
+      content: '';
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      z-index: 0;
+      pointer-events: none;
+    }
+    body::before {
+      width: 500px;
+      height: 500px;
+      background: rgba(124, 92, 252, 0.12);
+      top: -100px;
+      left: -100px;
+      animation: float-orb 18s ease-in-out infinite alternate;
+    }
+    body::after {
+      width: 400px;
+      height: 400px;
+      background: rgba(56, 217, 169, 0.08);
+      bottom: -50px;
+      right: -80px;
+      animation: float-orb 22s ease-in-out infinite alternate-reverse;
+    }
+
+    @keyframes float-orb {
+      0%   { transform: translate(0, 0) scale(1); }
+      50%  { transform: translate(40px, -30px) scale(1.1); }
+      100% { transform: translate(-20px, 20px) scale(0.95); }
+    }
+
+    /* ====================== HEADER ====================== */
+    header {
+      position: relative;
+      z-index: 10;
+      padding: 1.25rem 2.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border-glass);
+    }
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    #header-summary {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* ====================== LAYOUT ====================== */
+    .container {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex: 1;
+      padding: 2rem 2.5rem;
+      gap: 2rem;
+    }
+    main {
+      flex: 3;
+    }
+    main > h2, aside > h2 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      margin-bottom: 1.25rem;
+      color: var(--text-primary);
+    }
+    main > h2::after {
+      content: '';
+      display: block;
+      width: 40px;
+      height: 3px;
+      margin-top: 0.5rem;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+    }
+
+    /* ====================== SIDEBAR ====================== */
+    aside {
+      flex: 1.3;
+      background: var(--surface-glass);
+      backdrop-filter: blur(var(--glass-blur));
+      -webkit-backdrop-filter: blur(var(--glass-blur));
+      border: 1px solid var(--border-glass);
+      border-radius: var(--glass-radius);
+      padding: 1.75rem;
+      height: fit-content;
+      position: sticky;
+      top: 2rem;
+      box-shadow: var(--shadow-card);
+    }
+    aside > h2::after {
+      content: '';
+      display: block;
+      width: 30px;
+      height: 3px;
+      margin-top: 0.4rem;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--accent-secondary), var(--accent-primary));
+    }
+
+    /* =================== PRODUCT GRID =================== */
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 1.5rem;
+    }
+    .product-card {
+      background: var(--surface-glass);
+      backdrop-filter: blur(var(--glass-blur));
+      -webkit-backdrop-filter: blur(var(--glass-blur));
+      border: 1px solid var(--border-glass);
+      border-radius: var(--glass-radius);
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-card);
+      transition: transform var(--transition-smooth), border-color var(--transition-smooth), box-shadow var(--transition-smooth);
+    }
+    .product-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-glass-strong);
+      box-shadow: var(--shadow-card), var(--shadow-glow);
+    }
+    .product-image {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      border-radius: var(--glass-radius-sm);
+      margin-bottom: 1rem;
+      transition: transform var(--transition-smooth);
+    }
+    .product-card:hover .product-image {
+      transform: scale(1.03);
+    }
+    .product-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin: 0 0 0.4rem 0;
+      color: var(--text-primary);
+      letter-spacing: -0.2px;
+    }
+    .product-price {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--text-price);
+      margin-bottom: 0.4rem;
+    }
+    .product-category {
+      font-size: 0.75rem;
+      color: var(--accent-primary);
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      font-weight: 600;
+    }
+    .out-of-stock {
+      color: var(--accent-warm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+    .in-stock-badge {
+      color: var(--accent-secondary);
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    /* =================== FORM ELEMENTS =================== */
+    .wishlist-actions {
+      margin-top: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .wishlist-select,
+    .notes-input,
+    .create-wishlist-form input,
+    #merge-new-name-input {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-glass);
+      border-radius: 8px;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.85rem;
+      transition: border-color var(--transition-fast), background var(--transition-fast);
+      outline: none;
+    }
+    .wishlist-select:focus,
+    .notes-input:focus,
+    .create-wishlist-form input:focus,
+    #merge-new-name-input:focus {
+      border-color: var(--accent-primary);
+      background: rgba(124, 92, 252, 0.08);
+      box-shadow: 0 0 0 3px var(--accent-primary-glow);
+    }
+    .wishlist-select option {
+      background: var(--bg-mid);
+      color: var(--text-primary);
+    }
+    .wishlist-select:disabled,
+    .notes-input:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* ====================== BUTTONS ====================== */
+    .btn {
+      background: linear-gradient(135deg, var(--accent-primary), #6045e0);
+      color: white;
+      border: none;
+      padding: 0.6rem 1.2rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-family: inherit;
+      font-size: 0.85rem;
+      letter-spacing: 0.2px;
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast), opacity var(--transition-fast);
+      box-shadow: 0 4px 15px rgba(124, 92, 252, 0.3);
+    }
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(124, 92, 252, 0.45);
+    }
+    .btn:active {
+      transform: translateY(0);
+    }
+    .btn:disabled {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+    .btn-danger {
+      background: linear-gradient(135deg, var(--accent-warm), #e04545);
+      box-shadow: 0 4px 15px rgba(255, 107, 107, 0.25);
+    }
+    .btn-danger:hover {
+      box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+    }
+    .btn-merge {
+      background: linear-gradient(135deg, var(--accent-secondary), #20c997);
+      box-shadow: 0 4px 15px rgba(56, 217, 169, 0.3);
+    }
+    .btn-merge:hover {
+      box-shadow: 0 6px 20px rgba(56, 217, 169, 0.45);
+    }
+
+    /* ================ CREATE WISHLIST FORM ================ */
+    .create-wishlist-form {
+      display: flex;
+      gap: 0.6rem;
+      margin-bottom: 1.75rem;
+    }
+    .create-wishlist-form input {
+      flex: 1;
+    }
+
+    /* ================ MERGE SECTION ================ */
+    .merge-section {
+      margin-bottom: 1.75rem;
+      border: 1px solid var(--border-glass);
+      border-radius: var(--glass-radius-sm);
+      padding: 1.25rem;
+      background: rgba(124, 92, 252, 0.04);
+    }
+    .merge-section h3 {
+      margin-top: 0;
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      color: var(--accent-secondary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .merge-section h3::before {
+      content: '⚡';
+    }
+    .merge-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      margin-bottom: 0.85rem;
+    }
+    .merge-group label {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    /* =============== WISHLIST DASHBOARD CARDS =============== */
+    .wishlist-card {
+      border: 1px solid var(--border-glass);
+      border-radius: var(--glass-radius-sm);
+      padding: 1.1rem;
+      margin-bottom: 1rem;
+      background: var(--surface-glass);
+      transition: border-color var(--transition-smooth), background var(--transition-smooth);
+    }
+    .wishlist-card:hover {
+      border-color: var(--border-glass-strong);
+      background: var(--surface-glass-hover);
+    }
+    .wishlist-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border-glass);
+      padding-bottom: 0.6rem;
+    }
+    .wishlist-name {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      text-overflow: ellipsis;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .wishlist-summary {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-top: 0.15rem;
+    }
+    .wishlist-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.55rem 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      font-size: 0.88rem;
+    }
+    .wishlist-item:last-child {
+      border-bottom: none;
+    }
+    .wishlist-item-details {
+      flex: 1;
+      margin-right: 0.75rem;
+    }
+    .wishlist-item-notes {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+      font-style: italic;
+    }
+    .wishlist-empty-msg {
+      color: var(--text-muted);
+      font-style: italic;
+      font-size: 0.82rem;
+      margin: 0.5rem 0;
+    }
+
+    /* ============= MOBILE RESPONSIVENESS ============= */
+    @media (max-width: 768px) {
+      header {
+        padding: 1rem 1.25rem;
+      }
+      header h1 {
+        font-size: 1.2rem;
+      }
+      .container {
+        flex-direction: column;
+        padding: 1.25rem;
+        gap: 1.5rem;
+      }
+      aside {
+        position: relative;
+        top: 0;
+        width: 100%;
+      }
+      .catalog-grid {
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 1rem;
+      }
+    }
+
+    /* ============= SCROLLBAR STYLING ============= */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-deep);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(124, 92, 252, 0.3);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(124, 92, 252, 0.5);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>✦ Modern Gadgets Store</h1>
+    <div id="header-summary"></div>
+  </header>
+
+  <div class="container">
+    <main>
+      <h2>Product Catalog</h2>
+      <div id="catalog-grid" class="catalog-grid"></div>
+    </main>
+
+    <aside>
+      <h2>Wishlist Dashboard</h2>
+      
+      <form id="create-wishlist-form" class="create-wishlist-form">
+        <input type="text" id="new-wishlist-name" placeholder="✨ New Wishlist Name" required>
+        <button type="submit" class="btn">Create</button>
+      </form>
+
+      <div class="merge-section">
+        <h3>Merge Wishlists</h3>
+        <div class="merge-group">
+          <label for="merge-source-select">Source List A (to be deleted):</label>
+          <select id="merge-source-select" class="wishlist-select"></select>
+        </div>
+        <div class="merge-group">
+          <label for="merge-target-select">Target List B (receives items):</label>
+          <select id="merge-target-select" class="wishlist-select"></select>
+        </div>
+        <div class="merge-group">
+          <label for="merge-new-name-input">New Combined List Name (optional):</label>
+          <input type="text" id="merge-new-name-input" placeholder="e.g. Workspace + Office">
+        </div>
+        <button id="confirm-merge-btn" class="btn btn-merge" style="width: 100%; margin-top: 0.5rem;">⚡ Confirm & Merge</button>
+      </div>
+
+      <div id="wishlist-container">
+        <!-- Wishlists rendered here -->
+      </div>
+    </aside>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
