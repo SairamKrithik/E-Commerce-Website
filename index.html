@@ -484,6 +484,88 @@
     ::-webkit-scrollbar-thumb:hover {
       background: rgba(124, 92, 252, 0.5);
     }
+
+    /* ============= QUANTITY CONTROLS ============= */
+    .qty-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .qty-label {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    .qty-input,
+    .qty-edit-input {
+      width: 60px;
+      padding: 0.4rem 0.5rem;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-glass);
+      border-radius: 6px;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.85rem;
+      text-align: center;
+      outline: none;
+      transition: border-color var(--transition-fast), background var(--transition-fast);
+    }
+    .qty-input:focus,
+    .qty-edit-input:focus {
+      border-color: var(--accent-primary);
+      background: rgba(124, 92, 252, 0.08);
+      box-shadow: 0 0 0 3px var(--accent-primary-glow);
+    }
+    .qty-input:disabled,
+    .qty-edit-input:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .qty-edit-row {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-top: 0.3rem;
+    }
+
+    /* ============= PRODUCT-IN-LISTS BADGE ============= */
+    .product-in-lists-badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--accent-warm);
+      margin-bottom: 0.3rem;
+      padding: 0.15rem 0.5rem;
+      background: rgba(255, 107, 107, 0.1);
+      border: 1px solid rgba(255, 107, 107, 0.2);
+      border-radius: 20px;
+      display: inline-block;
+      width: fit-content;
+    }
+
+    /* ============= SHARED PRODUCT BADGE ============= */
+    .shared-badge {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--accent-amber);
+      background: rgba(240, 165, 0, 0.12);
+      border: 1px solid rgba(240, 165, 0, 0.25);
+      border-radius: 12px;
+      padding: 0.1rem 0.45rem;
+      white-space: nowrap;
+    }
+    .wishlist-item-shared {
+      border-left: 2px solid var(--accent-amber);
+      padding-left: 0.75rem;
+    }
+
+    /* ============= ITEM PRICE × QTY LINE ============= */
+    .item-price-qty {
+      font-size: 0.82rem;
+      color: var(--text-price);
+      font-weight: 500;
+      margin-top: 0.15rem;
+    }
   </style>
 </head>
 <body>
